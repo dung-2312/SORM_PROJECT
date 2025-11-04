@@ -1,0 +1,133 @@
+/* css/module-styles.css */
+
+/* === Card Styles (cho Rooms và Residents) === */
+.card {
+    border: none;
+    border-radius: 15px; /* Bo tròn góc card */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* Đổ bóng nhẹ */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px); /* Hiệu ứng nhấc nhẹ khi hover */
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12); /* Bóng đậm hơn khi hover */
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0; /* Bo tròn chỉ góc trên */
+    font-size: 1.15rem;
+    font-weight: 600;
+    padding: 1rem 1.5rem;
+    border-bottom: none; /* Loại bỏ border mặc định */
+}
+
+/* === Table Styles === */
+.table {
+    margin-bottom: 0; /* Loại bỏ margin dưới cùng của bảng */
+}
+
+.table thead th {
+    background-color: #e9ecef; /* Nền cho header bảng */
+    color: #495057;
+    font-weight: 600;
+    border-bottom: 2px solid #dee2e6;
+    padding: 1rem 1.25rem;
+    vertical-align: middle;
+}
+
+.table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background-color: #f8f9fa; /* Nền sáng hơn khi hover vào dòng */
+}
+
+.table tbody td {
+    padding: 0.9rem 1.25rem;
+    vertical-align: middle;
+    border-color: #e9ecef; /* Màu border giữa các ô */
+}
+
+/* === Badge Styles (đã có trong rooms.html nhưng thêm tùy chỉnh) === */
+.badge {
+    padding: 0.6em 0.9em;
+    border-radius: 0.5rem; /* Bo tròn hơn cho badge */
+    font-size: 0.85em;
+    font-weight: 600;
+}
+
+.badge.bg-success {
+    background-color: #28a745 !important;
+    color: #fff;
+}
+.badge.bg-warning {
+    background-color: #ffc107 !important;
+    color: #343a40; /* Đổi màu chữ cho dễ đọc trên nền vàng */
+}
+.badge.bg-danger {
+    background-color: #dc3545 !important;
+    color: #fff;
+}
+.badge.bg-secondary {
+    background-color: #6c757d !important;
+    color: #fff;
+}
+
+/* === Button Styles trong bảng === */
+.table .btn {
+    border-radius: 8px; /* Bo tròn nhẹ các nút */
+    padding: 0.4rem 0.75rem;
+    font-size: 0.85rem;
+    display: inline-flex; /* Canh giữa icon và text nếu có */
+    align-items: center;
+    gap: 5px; /* Khoảng cách giữa icon và text */
+}
+
+.table .btn i {
+    font-size: 0.9rem;
+}
+
+/* === Modal Styles === */
+.modal-content {
+    border-radius: 15px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+    border-radius: 15px 15px 0 0;
+    border-bottom: none;
+    padding: 1.25rem 1.5rem;
+}
+
+.modal-title {
+    font-weight: 600;
+}
+
+.modal-footer {
+    border-top: none;
+    padding: 1rem 1.5rem;
+}
+
+.form-control, .form-select {
+    border-radius: 10px; /* Bo tròn input và select */
+    padding: 0.75rem 1rem;
+    border: 1px solid #ced4da;
+    transition: all 0.2s ease-in-out;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.btn-primary, .btn-success {
+    border-radius: 10px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 500;
+}
+
+.btn-secondary {
+    border-radius: 10px;
+    padding: 0.6rem 1.2rem;
+}

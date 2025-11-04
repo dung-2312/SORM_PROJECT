@@ -1,0 +1,220 @@
+<div class="container-fluid">
+    <h2 class="mb-4">Quản lý Cư dân</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            Danh sách Cư dân
+            <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#residentModal">
+                <i class="bi bi-person-plus"></i> Thêm cư dân mới
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Mã Cư dân</th>
+                            <th>Tên Cư dân</th>
+                            <th>Phòng</th>
+                            <th>Ngày sinh</th>
+                            <th>Giới tính</th>  
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="residentsTableBody">
+                        <!-- Dữ liệu cư dân sẽ được tải bằng JavaScript -->
+                        <tr>
+                            <td colspan="7" class="text-center">Đang tải dữ liệu...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thêm/Sửa Cư dân -->
+<div class="modal fade" id="residentModal" tabindex="-1" aria-labelledby="residentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="residentModalLabel">Thêm Cư dân Mới</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="residentForm">
+                    <input type="hidden" id="residentId">
+                    <div class="mb-3">
+                        <label for="residentCode" class="form-label">Mã Cư dân</label>
+                        <input type="text" class="form-control" id="residentCode" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="residentName" class="form-label">Tên Cư dân</label>
+                        <input type="text" class="form-control" id="residentName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="residentRoom" class="form-label">Phòng ở</label>
+                        <select class="form-select" id="residentRoom" required>
+                            <!-- Tải danh sách phòng từ rooms.js -->
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="residentDob" class="form-label">Ngày sinh</label>
+                        <input type="date" class="form-control" id="residentDob" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="residentGender" class="form-label">Giới tính</label>
+                        <select class="form-select" id="residentGender" required>
+                            <option value="Nam">Nam</option>
+                            <option value="Nữ">Nữ</option>
+                            <option value="Khác">Khác</option>
+                        </select>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-success">Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Giả lập dữ liệu cư dân (thay thế bằng API thực tế sau này)
+    let residents = JSON.parse(localStorage.getItem('residents')) || [
+        { id: 1, code: 'CD001', name: 'Nguyễn Văn A', room: 'P101', dob: '1990-01-15', gender: 'Nam' },
+        { id: 2, code: 'CD002', name: 'Trần Thị B', room: 'P101', dob: '1992-05-20', gender: 'Nữ' },
+        { id: 3, code: 'CD003', name: 'Lê Văn C', room: 'P102', dob: '1988-11-10', gender: 'Nam' }
+    ];
+
+    // Lấy danh sách phòng từ localStorage (đảm bảo file rooms.html đã được load trước đó hoặc có dữ liệu)
+    const availableRooms = JSON.parse(localStorage.getItem('rooms')) || [];
+
+    function renderResidents() {
+        const tableBody = document.getElementById('residentsTableBody');
+        tableBody.innerHTML = ''; // Xóa nội dung cũ
+
+        if (residents.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="7" class="text-center">Chưa có cư dân nào được thêm.</td></tr>';
+            return;
+        }
+
+        residents.forEach((resident, index) => {
+            const row = tableBody.insertRow();
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${resident.code}</td>
+                <td>${resident.name}</td>
+                <td>${resident.room}</td>
+                <td>${resident.dob}</td>
+                <td>${resident.gender}</td>
+                <td>
+                    <button class="btn btn-info btn-sm me-2 edit-resident" data-id="${resident.id}"><i class="bi bi-pencil"></i> Sửa</button>
+                    <button class="btn btn-danger btn-sm delete-resident" data-id="${resident.id}"><i class="bi bi-trash"></i> Xóa</button>
+                </td>
+            `;
+        });
+
+        // Gắn sự kiện cho nút Sửa và Xóa
+        document.querySelectorAll('.edit-resident').forEach(button => {
+            button.addEventListener('click', editResident);
+        });
+        document.querySelectorAll('.delete-resident').forEach(button => {
+            button.addEventListener('click', deleteResident);
+        });
+    }
+
+    function populateRoomDropdown() {
+        const roomSelect = document.getElementById('residentRoom');
+        roomSelect.innerHTML = '<option value="">Chọn phòng</option>'; // Thêm option mặc định
+        availableRooms.forEach(room => {
+            const option = document.createElement('option');
+            option.value = room.code;
+            option.textContent = `${room.code} - ${room.name}`;
+            roomSelect.appendChild(option);
+        });
+    }
+
+    function saveResidentsToLocalStorage() {
+        localStorage.setItem('residents', JSON.stringify(residents));
+    }
+
+    // Xử lý Form thêm/sửa cư dân
+    const residentForm = document.getElementById('residentForm');
+    const residentModal = new bootstrap.Modal(document.getElementById('residentModal'));
+
+    residentForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const residentId = document.getElementById('residentId').value;
+        const residentCode = document.getElementById('residentCode').value;
+        const residentName = document.getElementById('residentName').value;
+        const residentRoom = document.getElementById('residentRoom').value;
+        const residentDob = document.getElementById('residentDob').value;
+        const residentGender = document.getElementById('residentGender').value;
+
+        if (residentId) {
+            // Sửa cư dân
+            const index = residents.findIndex(r => r.id == residentId);
+            if (index > -1) {
+                residents[index] = { ...residents[index], code: residentCode, name: residentName, room: residentRoom, dob: residentDob, gender: residentGender };
+            }
+        } else {
+            // Thêm cư dân mới
+            const newId = residents.length > 0 ? Math.max(...residents.map(r => r.id)) + 1 : 1;
+            residents.push({ id: newId, code: residentCode, name: residentName, room: residentRoom, dob: residentDob, gender: residentGender });
+        }
+        saveResidentsToLocalStorage();
+        renderResidents();
+        residentModal.hide();
+        residentForm.reset(); // Đặt lại form sau khi submit
+        document.getElementById('residentModalLabel').textContent = 'Thêm Cư dân Mới'; // Reset tiêu đề modal
+    });
+
+    // Hàm Sửa cư dân
+    function editResident(event) {
+        const residentId = event.currentTarget.dataset.id;
+        const resident = residents.find(r => r.id == residentId);
+
+        if (resident) {
+            document.getElementById('residentModalLabel').textContent = 'Sửa Thông Tin Cư dân';
+            document.getElementById('residentId').value = resident.id;
+            document.getElementById('residentCode').value = resident.code;
+            document.getElementById('residentName').value = resident.name;
+            document.getElementById('residentRoom').value = resident.room;
+            document.getElementById('residentDob').value = resident.dob;
+            document.getElementById('residentGender').value = resident.gender;
+            residentModal.show();
+        }
+    }
+
+    // Hàm Xóa cư dân
+    function deleteResident(event) {
+        if (confirm('Bạn có chắc chắn muốn xóa cư dân này?')) {
+            const residentId = event.currentTarget.dataset.id;
+            residents = residents.filter(r => r.id != residentId);
+            saveResidentsToLocalStorage();
+            renderResidents();
+        }
+    }
+
+    // Khi modal đóng, reset form
+    document.getElementById('residentModal').addEventListener('hidden.bs.modal', function () {
+        residentForm.reset();
+        document.getElementById('residentId').value = ''; // Xóa ID ẩn
+        document.getElementById('residentModalLabel').textContent = 'Thêm Cư dân Mới'; // Reset tiêu đề
+        populateRoomDropdown(); // Đảm bảo dropdown phòng luôn được cập nhật
+    });
+
+    // Render cư dân và populate dropdown phòng khi trang được tải
+    document.addEventListener('DOMContentLoaded', () => {
+        populateRoomDropdown();
+        renderResidents();
+    });
+
+    // Gọi renderResidents và populateRoomDropdown ngay khi script được load vào app-root
+    populateRoomDropdown();
+    renderResidents();
+</script>

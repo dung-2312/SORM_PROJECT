@@ -1,0 +1,184 @@
+<div class="container-fluid">
+    <h2 class="mb-4">Quản lý Phòng</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            Danh sách Phòng
+            <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#roomModal">
+                <i class="bi bi-plus-circle"></i> Thêm phòng mới
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Mã Phòng</th>
+                            <th>Tên Phòng</th>
+                            <th>Trạng thái</th>
+                            <th>Sức chứa</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="roomsTableBody">
+                        <!-- Dữ liệu phòng sẽ được tải bằng JavaScript -->
+                        <tr>
+                            <td colspan="6" class="text-center">Đang tải dữ liệu...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thêm/Sửa Phòng -->
+<div class="modal fade" id="roomModal" tabindex="-1" aria-labelledby="roomModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="roomModalLabel">Thêm Phòng Mới</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="roomForm">
+                    <input type="hidden" id="roomId">
+                    <div class="mb-3">
+                        <label for="roomCode" class="form-label">Mã Phòng</label>
+                        <input type="text" class="form-control" id="roomCode" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="roomName" class="form-label">Tên Phòng</label>
+                        <input type="text" class="form-control" id="roomName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="roomStatus" class="form-label">Trạng thái</label>
+                        <select class="form-select" id="roomStatus" required>
+                            <option value="Trống">Trống</option>
+                            <option value="Đã thuê">Đã thuê</option>
+                            <option value="Đang bảo trì">Đang bảo trì</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="roomCapacity" class="form-label">Sức chứa</label>
+                        <input type="number" class="form-control" id="roomCapacity" min="1" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary">Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    let rooms = JSON.parse(localStorage.getItem('rooms')) || [
+        { id: 1, code: 'P101', name: 'Phòng 101', status: 'Đã thuê', capacity: 2 },
+        { id: 2, code: 'P102', name: 'Phòng 102', status: 'Trống', capacity: 3 },
+        { id: 3, code: 'P201', name: 'Phòng 201', status: 'Đang bảo trì', capacity: 1 }
+    ];
+
+    function renderRooms() {
+        const tableBody = document.getElementById('roomsTableBody');
+        tableBody.innerHTML = '';
+
+        if (rooms.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="6" class="text-center">Chưa có phòng nào được thêm.</td></tr>';
+            return;
+        }
+
+        rooms.forEach((room, index) => {
+            const row = tableBody.insertRow();
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${room.code}</td>
+                <td>${room.name}</td>
+                <td><span class="badge ${getBadgeClass(room.status)}">${room.status}</span></td>
+                <td>${room.capacity}</td>
+                <td>
+                    <button class="btn btn-info btn-sm me-2 edit-room" data-id="${room.id}"><i class="bi bi-pencil"></i> Sửa</button>
+                    <button class="btn btn-danger btn-sm delete-room" data-id="${room.id}"><i class="bi bi-trash"></i> Xóa</button>
+                </td>
+            `;
+        });
+
+        document.querySelectorAll('.edit-room').forEach(button => button.addEventListener('click', editRoom));
+        document.querySelectorAll('.delete-room').forEach(button => button.addEventListener('click', deleteRoom));
+    }
+
+    function getBadgeClass(status) {
+        switch (status) {
+            case 'Trống': return 'bg-success';
+            case 'Đã thuê': return 'bg-warning text-dark';
+            case 'Đang bảo trì': return 'bg-danger';
+            default: return 'bg-secondary';
+        }
+    }
+
+    function saveRoomsToLocalStorage() {
+        localStorage.setItem('rooms', JSON.stringify(rooms));
+    }
+
+    const roomForm = document.getElementById('roomForm');
+    const roomModal = new bootstrap.Modal(document.getElementById('roomModal'));
+
+    roomForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+        const roomId = document.getElementById('roomId').value;
+        const roomCode = document.getElementById('roomCode').value;
+        const roomName = document.getElementById('roomName').value;
+        const roomStatus = document.getElementById('roomStatus').value;
+        const roomCapacity = parseInt(document.getElementById('roomCapacity').value);
+
+        if (roomId) {
+            const index = rooms.findIndex(r => r.id == roomId);
+            if (index > -1) rooms[index] = { ...rooms[index], code: roomCode, name: roomName, status: roomStatus, capacity: roomCapacity };
+        } else {
+            const newId = rooms.length > 0 ? Math.max(...rooms.map(r => r.id)) + 1 : 1;
+            rooms.push({ id: newId, code: roomCode, name: roomName, status: roomStatus, capacity: roomCapacity });
+        }
+
+        saveRoomsToLocalStorage();
+        renderRooms();
+        roomModal.hide();
+        roomForm.reset();
+        document.getElementById('roomModalLabel').textContent = 'Thêm Phòng Mới';
+    });
+
+    function editRoom(event) {
+        const roomId = event.currentTarget.dataset.id;
+        const room = rooms.find(r => r.id == roomId);
+        if (room) {
+            document.getElementById('roomModalLabel').textContent = 'Sửa Thông Tin Phòng';
+            document.getElementById('roomId').value = room.id;
+            document.getElementById('roomCode').value = room.code;
+            document.getElementById('roomName').value = room.name;
+            document.getElementById('roomStatus').value = room.status;
+            document.getElementById('roomCapacity').value = room.capacity;
+            roomModal.show();
+        }
+    }
+
+    function deleteRoom(event) {
+        if (confirm('Bạn có chắc chắn muốn xóa phòng này?')) {
+            const roomId = event.currentTarget.dataset.id;
+            rooms = rooms.filter(r => r.id != roomId);
+            saveRoomsToLocalStorage();
+            renderRooms();
+        }
+    }
+
+    document.getElementById('roomModal').addEventListener('hidden.bs.modal', function () {
+        roomForm.reset();
+        document.getElementById('roomId').value = '';
+        document.getElementById('roomModalLabel').textContent = 'Thêm Phòng Mới';
+    });
+
+    document.addEventListener('DOMContentLoaded', renderRooms);
+    renderRooms();
+})();
+</script>

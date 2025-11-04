@@ -1,0 +1,212 @@
+/* Thiết lập font và nền chung */
+body {
+    font-family: 'Inter', 'Montserrat', sans-serif; /* Sử dụng font Inter và Montserrat */
+    background-color: #ffffff;
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: hidden; /* Ngăn cuộn ngang do các hình khối */
+}
+
+/* FPT Theme Variables */
+:root {
+    --fpt-primary: #0066CC;
+    --fpt-secondary: #00A651;
+    --fpt-accent: #FF6B35;
+    --fpt-dark: #1A1A1A;
+    --fpt-light: #F8F9FA;
+    --fpt-gray: #6C757D;
+    --fpt-success: #28A745;
+    --fpt-warning: #FFC107;
+    --fpt-danger: #DC3545;
+}
+
+/* Container chính của trang đăng nhập */
+.login-page {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* Thẻ đăng nhập chính */
+.login-card {
+    background-color: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1); /* Bóng mờ nhẹ */
+    max-width: 400px; /* Độ rộng tối đa của form */
+    width: 100%;
+    z-index: 10; /* Đảm bảo form nằm trên các hình khối nền */
+    position: relative;
+    padding: 3rem !important; /* Tăng padding */
+}
+
+.login-card h2 {
+    font-weight: 700;
+    color: #333333;
+    margin-bottom: 2rem !important;
+}
+
+/* Các trường input */
+.form-label {
+    font-size: 0.9rem;
+    color: #555555;
+    font-weight: 500;
+}
+
+.form-control {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    box-shadow: none;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: #4C9EFC; /* Màu border khi focus */
+    box-shadow: 0 0 0 0.25rem rgba(76, 158, 252, 0.25);
+}
+
+/* Nút Đăng nhập chính */
+.login-btn {
+    background-color: #4C9EFC; /* Màu xanh gradient */
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-weight: 600;
+    font-size: 1.05rem;
+    transition: background-color 0.3s ease;
+    /* Áp dụng một chút gradient nhẹ nhàng hơn nếu muốn */
+    /* background: linear-gradient(90deg, #4C9EFC 0%, #007bff 100%); */
+}
+
+.login-btn:hover {
+    background-color: #388ae3;
+}
+
+/* Text nhỏ (Don't have an account, Forgot password) */
+.small-text {
+    font-size: 0.85rem;
+}
+
+.forgot-password-link, .create-new-link {
+    color: #4C9EFC;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.forgot-password-link:hover, .create-new-link:hover {
+    text-decoration: underline;
+}
+
+/* Dải phân cách "Or Login with" */
+.separator {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    color: #aaaaaa;
+    font-size: 0.85rem;
+    margin: 1.5rem 0;
+}
+
+.separator::before,
+.separator::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid #e0e0e0;
+    margin: 0 10px;
+}
+
+/* Nút Đăng nhập với Google */
+.google-sign-in-btn {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-weight: 500;
+    color: #333333;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.google-sign-in-btn:hover {
+    background-color: #f7f7f7;
+    border-color: #cccccc;
+}
+
+.google-logo {
+    width: 20px;
+    height: 20px;
+    margin-right: 10px;
+}
+
+/* Icon hiện/ẩn mật khẩu */
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #aaaaaa;
+    font-size: 1.1rem;
+}
+
+/* CSS cho các hình khối nền (background shapes) */
+.background-shape {
+    position: absolute;
+    width: 300px; /* Điều chỉnh kích thước */
+    height: 70%; /* Điều chỉnh chiều cao */
+    max-height: 800px;
+    background: linear-gradient(135deg, #4C9EFC, #007bff); /* Gradient màu xanh */
+    /* Tạo hiệu ứng bo tròn độc đáo */
+    border-radius: 50px;
+    transform: rotate(20deg); /* Xoay nhẹ */
+    opacity: 0.9;
+    z-index: 1;
+}
+
+.left-shape {
+    top: 0;
+    left: -150px; /* Kéo ra ngoài một chút */
+    transform-origin: top left;
+    height: 100%;
+    border-top-right-radius: 200px;
+    border-bottom-left-radius: 500px;
+    width: 400px;
+    transform: rotate(15deg);
+}
+
+.right-shape {
+    bottom: 0;
+    right: -150px; /* Kéo ra ngoài một chút */
+    transform-origin: bottom right;
+    height: 100%;
+    border-top-left-radius: 500px;
+    border-bottom-right-radius: 200px;
+    width: 400px;
+    transform: rotate(15deg);
+}
+
+/* Text "Login by Poonam" ở dưới cùng */
+.footer-text {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #555555;
+    font-size: 0.9rem;
+    font-weight: 500;
+    z-index: 10;
+}
+
+/* Xử lý cho màn hình nhỏ hơn */
+@media (max-width: 576px) {
+    .login-card {
+        margin: 0 15px;
+        padding: 2rem !important;
+    }
+
+    .left-shape, .right-shape {
+        width: 250px;
+    }
+}

@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FPT Residence - Service Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --fpt-primary: #0066CC;
+            --fpt-secondary: #00A651;
+            --fpt-accent: #FF6B35;
+            --fpt-dark: #1A1A1A;
+            --fpt-light: #F8F9FA;
+            --fpt-gray: #6C757D;
+            --fpt-success: #28A745;
+            --fpt-warning: #FFC107;
+            --fpt-danger: #DC3545;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--fpt-light);
+            color: var(--fpt-dark);
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--fpt-primary) 0%, var(--fpt-secondary) 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-section h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .logo-section .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* Main App Container */
+        .app-container {
+            min-height: calc(100vh - 80px);
+            padding: 2rem 0;
+        }
+
+        /* Landing Page */
+        .landing-section {
+            display: none;
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .landing-section.active {
+            display: block;
+        }
+
+        .landing-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--fpt-dark);
+            margin-bottom: 1rem;
+        }
+
+        .landing-subtitle {
+            font-size: 1.2rem;
+            color: var(--fpt-gray);
+            margin-bottom: 3rem;
+        }
+
+        .service-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .service-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            border-color: var(--fpt-primary);
+        }
+
+        .service-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+        }
+
+        .room-booking .service-icon {
+            background: linear-gradient(135deg, var(--fpt-primary), var(--fpt-secondary));
+        }
+
+        .services .service-icon {
+            background: linear-gradient(135deg, var(--fpt-accent), var(--fpt-warning));
+        }
+
+        .service-card h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--fpt-dark);
+            margin-bottom: 1rem;
+        }
+
+        .service-card p {
+            color: var(--fpt-gray);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Back Button */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: white;
+            border: 2px solid var(--fpt-primary);
+            color: var(--fpt-primary);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1001;
+        }
+
+        .back-btn:hover {
+            background: var(--fpt-primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .back-btn.show {
+            display: flex;
+        }
+
+        /* Step Indicator */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            margin: 0 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background: var(--fpt-primary);
+            color: white;
+        }
+
+        .step.completed {
+            background: var(--fpt-success);
+            color: white;
+        }
+
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        .step.active .step-number {
+            background: white;
+            color: var(--fpt-primary);
+        }
+
+        .step.completed .step-number {
+            background: white;
+            color: var(--fpt-success);
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--fpt-dark);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        /* Search Widget */
+        .search-widget {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            color: var(--fpt-dark);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            border: 2px solid #E9ECEF;
+            border-radius: 12px;
+            padding: 0.875rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        .form-control:focus {
+            border-color: var(--fpt-primary);
+            box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.15);
+            outline: none;
+        }
+
+        .btn-search {
+            background: linear-gradient(135deg, var(--fpt-primary) 0%, var(--fpt-secondary) 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 0.875rem 2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            transition: all 0.3s ease;
+            height: fit-content;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 102, 204, 0.3);
+        }
+
+        /* Service Selection Cards */
+        .service-option-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .service-option-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+            text-align: center;
+        }
+
+        .service-option-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-color: var(--fpt-primary);
+        }
+
+        .option-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .food-icon {
+            background: linear-gradient(135deg, #FF6B35, #FFC107);
+        }
+
+        .laundry-icon {
+            background: linear-gradient(135deg, #28A745, #20C997);
+        }
+
+        .service-option-card h4 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--fpt-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .service-option-card p {
+            color: var(--fpt-gray);
+            font-size: 0.9rem;
+        }
+
+        /* Service Cards */
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .room-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .room-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-color: var(--fpt-primary);
+        }
+
+        .room-card.selected {
+            border-color: var(--fpt-success);
+            background: rgba(40, 167, 69, 0.05);
+        }
+
+        .room-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, var(--fpt-primary), var(--fpt-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .room-content {
+            padding: 1.5rem;
+        }
+
+        .room-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--fpt-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .room-type {
+            color: var(--fpt-gray);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .room-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-tag {
+            background: var(--fpt-light);
+            color: var(--fpt-dark);
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+
+        .room-status {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .status-available {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--fpt-success);
+        }
+
+        .status-occupied {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--fpt-danger);
+        }
+
+        .status-maintenance {
+            background: rgba(255, 193, 7, 0.1);
+            color: var(--fpt-warning);
+        }
+
+        .btn-select-room {
+            width: 100%;
+            background: var(--fpt-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-select-room:hover {
+            background: var(--fpt-secondary);
+        }
+
+        .btn-select-room.selected {
+            background: var(--fpt-success);
+        }
+
+        /* Booking Summary */
+        .booking-summary {
+            background: var(--fpt-light);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #E9ECEF;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--fpt-primary);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--fpt-primary) 0%, var(--fpt-secondary) 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 0.875rem 2rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 102, 204, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 2px solid var(--fpt-primary);
+            color: var(--fpt-primary);
+            border-radius: 12px;
+            padding: 0.875rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--fpt-primary);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+
+            .rooms-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .service-cards {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .service-option-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .room-content {
+                padding: 1rem;
+            }
+
+            .room-title {
+                font-size: 1.1rem;
+            }
+
+            .landing-title {
+                font-size: 2rem;
+            }
+
+            .service-card {
+                padding: 2rem 1.5rem;
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--fpt-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Alerts */
+        .alert {
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--fpt-success);
+            border: 1px solid rgba(40, 167, 69, 0.2);
+        }
+
+        .alert-danger {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--fpt-danger);
+            border: 1px solid rgba(220, 53, 69, 0.2);
+        }
+
+        .alert-warning {
+            background: rgba(255, 193, 7, 0.1);
+            color: var(--fpt-warning);
+            border: 1px solid rgba(255, 193, 7, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <h1>FPT</h1>
+                    <div class="subtitle">Nhà công vụ - Service Management</div>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="user-avatar">U</div>
+                    <div>
+                        <div id="user-name">User</div>
+                        <div style="font-size: 0.8rem; opacity: 0.8;">Cư dân</div>
+                    </div>
+                    <button class="btn btn-outline-light btn-sm" id="logout-btn">
+                        <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Back Button -->
+    <button class="back-btn" id="back-btn">
+        <i class="bi bi-arrow-left"></i>
+    </button>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        <div class="container">
+            <!-- Landing Page -->
+            <div class="landing-section active" id="landing-section">
+                <h1 class="landing-title">Chào mừng đến với FPT Residence</h1>
+                <p class="landing-subtitle">Chọn dịch vụ bạn muốn sử dụng</p>
+
+                <div class="service-cards">
+                    <div class="service-card room-booking" id="room-booking-card">
+                        <div class="service-icon">
+                            <i class="bi bi-house-door"></i>
+                        </div>
+                        <h3>Room Booking</h3>
+                        <p>Đặt phòng ở miễn phí cho cư dân FPT. Tìm và đặt phòng trống theo nhu cầu của bạn.</p>
+                    </div>
+
+                    <div class="service-card services" id="services-card">
+                        <div class="service-icon">
+                            <i class="bi bi-shop"></i>
+                        </div>
+                        <h3>Service</h3>
+                        <p>Đặt đồ ăn và dịch vụ giặt ủi tiện lợi tại chỗ. Nhanh chóng và dễ dàng.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step Indicator -->
+            <div class="step-indicator" id="step-indicator" style="display: none;">
+                <div class="step" id="step-1">
+                    <div class="step-number">1</div>
+                    <div class="step-text">Tìm kiếm phòng</div>
+                </div>
+                <div class="step" id="step-2">
+                    <div class="step-number">2</div>
+                    <div class="step-text">Chọn phòng</div>
+                </div>
+                <div class="step" id="step-3">
+                    <div class="step-number">3</div>
+                    <div class="step-text">Xác nhận đặt phòng</div>
+                </div>
+            </div>
+
+            <!-- Room Booking Step 1: Search -->
+            <div class="content-section" id="section-search">
+                <div class="search-widget">
+                    <h2 class="section-title">Tìm kiếm phòng trống</h2>
+                    <form id="search-form" class="search-form">
+                        <div class="form-group">
+                            <label class="form-label">Ngày nhận phòng</label>
+                            <input type="date" id="checkin-date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Ngày trả phòng</label>
+                            <input type="date" id="checkout-date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Số người</label>
+                            <select id="guests" class="form-control" required>
+                                <option value="1">1 người</option>
+                                <option value="2" selected>2 người</option>
+                                <option value="3">3 người</option>
+                                <option value="4">4 người</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <button type="button" class="btn btn-search">
+                                <i class="bi bi-search me-2"></i>Tìm phòng
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="search-results" style="display: none;">
+                    <h3 class="mb-3">Kết quả tìm kiếm</h3>
+                    <div class="rooms-grid" id="rooms-grid">
+                        <!-- Room cards will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Room Booking Step 2: Room Selection -->
+            <div class="content-section" id="section-rooms">
+                <h2 class="section-title">Chọn phòng phù hợp</h2>
+                <div class="rooms-grid" id="rooms-selection">
+                    <!-- Room selection cards will be populated here -->
+                </div>
+                <div class="text-center mt-4">
+                    <button class="btn btn-primary" id="confirm-room-btn" style="display: none;">
+                        <i class="bi bi-check-circle me-2"></i>Xác nhận chọn phòng
+                    </button>
+                </div>
+            </div>
+
+            <!-- Services Selection -->
+            <div class="content-section" id="section-services">
+                <h2 class="section-title">Chọn loại dịch vụ</h2>
+                <div class="service-option-cards">
+                    <div class="service-option-card food-service" id="food-service-card">
+                        <div class="option-icon food-icon">
+                            <i class="bi bi-egg-fried"></i>
+                        </div>
+                        <h4>🍱 Food Ordering</h4>
+                        <p>Đặt đồ ăn từ menu nhà ăn. Chọn món và số lượng theo ý muốn.</p>
+                    </div>
+
+                    <div class="service-option-card laundry-service" id="laundry-service-card">
+                        <div class="option-icon laundry-icon">
+                            <i class="bi bi-scissors"></i>
+                        </div>
+                        <h4> Laundry Service</h4>
+                        <p>Dịch vụ giặt ủi quần áo chuyên nghiệp với giá cả hợp lý.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Food Ordering -->
+            <div class="content-section" id="section-food">
+                <h2 class="section-title"> Đặt đồ ăn</h2>
+                <div id="food-content">
+                    <!-- Food ordering content will be populated here -->
+                </div>
+            </div>
+
+            <!-- Laundry Service -->
+            <div class="content-section" id="section-laundry">
+                <h2 class="section-title"> Dịch vụ giặt ủi</h2>
+                <div id="laundry-content">
+                    <!-- Laundry content will be populated here -->
+                </div>
+            </div>
+
+
+            <!-- Step 4: Confirmation -->
+            <div class="content-section" id="section-confirm">
+                <h2 class="section-title" id="confirm-title">Xác nhận</h2>
+
+                <!-- Order Summary -->
+                <div class="booking-summary">
+                    <h4 class="mb-3" id="summary-title">Tóm tắt</h4>
+                    <div class="summary-item">
+                        <span>Dịch vụ:</span>
+                        <span id="summary-service">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Chi tiết:</span>
+                        <span id="summary-details">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Giá dịch vụ:</span>
+                        <span id="summary-price">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Tùy chọn giao hàng:</span>
+                        <span id="summary-delivery">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span><strong>Tổng cộng:</strong></span>
+                        <span id="summary-total"><strong>-</strong></span>
+                    </div>
+                </div>
+
+
+                <!-- Payment Method -->
+                <div class="booking-summary" id="payment-section">
+                    <h4 class="mb-3">Phương thức thanh toán</h4>
+                    <div class="form-group">
+                        <select id="confirm-payment-method" class="form-control">
+                            <option value="online"> Pay Online</option>
+                            <option value="onsite"> Pay On Site</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Terms and Conditions -->
+                <div class="booking-summary">
+                    <h4 class="mb-3">Điều khoản và điều kiện</h4>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="terms-check" required>
+                        <label class="form-check-label" for="terms-check">
+                            Tôi đồng ý với các điều khoản và điều kiện dịch vụ của FPT Residence
+                        </label>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button class="btn btn-secondary me-3" id="back-to-info-btn">
+                        <i class="bi bi-arrow-left me-2"></i>Quay lại
+                    </button>
+                    <button class="btn btn-primary" id="confirm-order-btn">
+                        <i class="bi bi-check-circle me-2"></i>Xác nhận
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading" id="loading-state">
+                <div class="spinner"></div>
+                <p>Đang xử lý...</p>
+            </div>
+
+            <!-- Alert Messages -->
+            <div id="alert-container"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/fpt-auth.js"></script>
+    <script>
+        // App State
+        let currentView = 'landing';
+        let currentStep = 1;
+        let selectedRoom = null;
+        let selectedService = null;
+        let serviceType = null;
+        let orderData = {};
+
+        // Check authentication
+        const authStatus = FPTAuth.checkAuth();
+        if (!authStatus.isAuthenticated) {
+            window.location.href = 'fpt-login.html';
+        }
+
+        // Initialize user info
+        const username = localStorage.getItem('username') || 'User';
+        document.getElementById('user-name').textContent = username;
+        document.getElementById('user-avatar').textContent = username.charAt(0).toUpperCase();
+
+        // Logout functionality
+        document.getElementById('logout-btn').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                FPTAuth.logout();
+                window.location.href = 'fpt-login.html';
+            }
+        });
+
+        // Back button functionality
+        document.getElementById('back-btn').addEventListener('click', function() {
+            showLandingPage();
+        });
+
+        // Landing page card clicks
+        document.getElementById('room-booking-card').addEventListener('click', function() {
+            showRoomBooking();
+        });
+
+        document.getElementById('services-card').addEventListener('click', function() {
+            showServices();
+        });
+
+        // Service option cards
+        document.getElementById('food-service-card').addEventListener('click', function() {
+            showFoodOrdering();
+        });
+
+        document.getElementById('laundry-service-card').addEventListener('click', function() {
+            showLaundryService();
+        });
+
+        // View Management
+        function showLandingPage() {
+            hideAllSections();
+            document.getElementById('landing-section').classList.add('active');
+            document.getElementById('back-btn').classList.remove('show');
+            document.getElementById('step-indicator').style.display = 'none';
+            currentView = 'landing';
+        }
+
+        function showRoomBooking() {
+            hideAllSections();
+            document.getElementById('step-indicator').style.display = 'flex';
+            document.getElementById('section-search').classList.add('active');
+            document.getElementById('back-btn').classList.add('show');
+            currentView = 'room-booking';
+            currentStep = 1;
+            updateStepIndicator();
+        }
+
+        function showServices() {
+            hideAllSections();
+            document.getElementById('section-services').classList.add('active');
+            document.getElementById('back-btn').classList.add('show');
+            document.getElementById('step-indicator').style.display = 'none';
+            currentView = 'services';
+        }
+
+        function showFoodOrdering() {
+            hideAllSections();
+            document.getElementById('section-food').classList.add('active');
+            document.getElementById('back-btn').classList.add('show');
+            document.getElementById('step-indicator').style.display = 'none';
+            currentView = 'food';
+            loadFoodMenu();
+        }
+
+        function showLaundryService() {
+            hideAllSections();
+            document.getElementById('section-laundry').classList.add('active');
+            document.getElementById('back-btn').classList.add('show');
+            document.getElementById('step-indicator').style.display = 'none';
+            currentView = 'laundry';
+            loadLaundryForm();
+        }
+
+        function hideAllSections() {
+            document.querySelectorAll('.content-section, .landing-section').forEach(section => {
+                section.classList.remove('active');
+            });
+        }
+
+        // Step Management for Room Booking
+        function showStep(step) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show current step section
+            document.getElementById(`section-${getStepName(step)}`).classList.add('active');
+
+            // Update step indicators
+            document.querySelectorAll('.step').forEach((stepEl, index) => {
+                stepEl.classList.remove('active', 'completed');
+                if (index + 1 < step) {
+                    stepEl.classList.add('completed');
+                } else if (index + 1 === step) {
+                    stepEl.classList.add('active');
+                }
+            });
+
+            currentStep = step;
+        }
+
+        function updateStepIndicator() {
+            document.querySelectorAll('.step').forEach((stepEl, index) => {
+                stepEl.classList.remove('active', 'completed');
+                if (index + 1 < currentStep) {
+                    stepEl.classList.add('completed');
+                } else if (index + 1 === currentStep) {
+                    stepEl.classList.add('active');
+                }
+            });
+        }
+
+        function getStepName(step) {
+            const stepNames = ['search', 'rooms', 'confirm'];
+            return stepNames[step - 1];
+        }
+
+        // Room Booking Logic
+        document.getElementById('search-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const checkinDate = document.getElementById('checkin-date').value;
+            const checkoutDate = document.getElementById('checkout-date').value;
+            const guests = document.getElementById('guests').value;
+
+            if (!checkinDate || !checkoutDate) {
+                showAlert('Vui lòng chọn ngày nhận và trả phòng!', 'warning');
+                return;
+            }
+
+            if (new Date(checkinDate) >= new Date(checkoutDate)) {
+                showAlert('Ngày trả phòng phải sau ngày nhận phòng!', 'warning');
+                return;
+            }
+
+            // Store search data
+            orderData.checkinDate = checkinDate;
+            orderData.checkoutDate = checkoutDate;
+            orderData.guests = guests;
+
+            // Show loading
+            showLoading(true);
+
+            // Simulate API call
+            setTimeout(() => {
+                searchRooms();
+                showLoading(false);
+                showStep(2);
+            }, 1000);
+        });
+
+        // Search Rooms (Real API)
+        async function searchRooms() {
+            try {
+                showLoading(true);
+
+                // Fetch rooms from API
+                const response = await fetch(`${API_BASE_URL}/rooms/available`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch rooms');
+                }
+
+                const rooms = await response.json();
+
+                // Transform API data to frontend format
+                const transformedRooms = await Promise.all(
+                 rooms.map(async room => ({
+                    id: room.id,
+                    name: room.roomNumber,
+                    type: room.roomType,
+                    price: room.pricePerDay ? parseFloat(room.pricePerDay) : parseFloat(room.pricePerMonth) / 30,
+                    capacity: room.capacity,
+                    features: room.amenities ? room.amenities.split(',') : [],
+                    status: room.status.toLowerCase(),
+                    image: await getRoomImage(room.id),
+                    description: room.description || 'Phòng tiện nghi'
+                })));
+
+                searchResults = transformedRooms;
+                displayRooms(transformedRooms, 'rooms-selection');
+
+            } catch (error) {
+                console.error('Error fetching rooms:', error);
+                showAlert('Không thể tải danh sách phòng. Vui lòng thử lại!', 'danger');
+
+                // Fallback to mock data
+                const mockRooms = [
+                    {
+                        id: 1,
+                        name: 'A101',
+                        type: 'Đơn',
+                        price: 0,
+                        capacity: 1,
+                        features: ['WiFi', 'Điều hòa', 'TV', 'Tủ lạnh'],
+                        status: 'available',
+                        image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjVGNUY1Ii8+CjxyZWN0IHg9IjUwIiB5PSI1MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiMwMDY2Q0MiLz4KPGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxNSIgZmlsbD0iI0ZGRiIvPgo8dGV4dCB4PSIxNTAiIHk9IjEwNSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjRkZGIj5TdGFuZGFyZDwvdGV4dD4KPC9zdmc+',
+                        description: 'Phòng tiêu chuẩn với đầy đủ tiện nghi cơ bản'
+                    }
+                ];
+                searchResults = mockRooms;
+                displayRooms(mockRooms, 'rooms-selection');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Get room image from API
+        async function getRoomImage(roomId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/rooms/${roomId}/images`);
+                if (response.ok) {
+                    const images = await response.json();
+                    if (images.length > 0) {
+                        return images[0].imageUrl;
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching room image:', error);
+            }
+
+            // Fallback to default image
+            return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjVGNUY1Ii8+CjxyZWN0IHg9IjUwIiB5PSI1MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiMwMDY2Q0MiLz4KPGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxNSIgZmlsbD0iI0ZGRiIvPgo8dGV4dCB4PSIxNTAiIHk9IjEwNSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjRkZGIj5Sb29tPC90ZXh0Pgo8L3N2Zz4=';
+
+        // Display Rooms
+        function displayRooms(rooms, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            rooms.forEach(room => {
+                const roomCard = createRoomCard(room);
+                container.appendChild(roomCard);
+            });
+        }
+
+        // Create Room Card
+        function createRoomCard(room) {
+            const card = document.createElement('div');
+            card.className = 'room-card';
+            card.dataset.roomId = room.id;
+
+            const statusClass = room.status === 'available' ? 'status-available' :
+                                room.status === 'occupied' ? 'status-occupied' : 'status-maintenance';
+            const statusText = room.status === 'available' ? 'Còn trống' :
+                              room.status === 'occupied' ? 'Đã thuê' : 'Bảo trì';
+
+            card.innerHTML = `
+                <div class="room-image">
+                    <img src="${room.image}" alt="${room.name}" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="room-content">
+                    <h3 class="room-title">${room.name}</h3>
+                    <p class="room-type">${room.type}</p>
+                    <p class="room-description" style="color: #666; font-size: 0.9rem; margin-bottom: 1rem;">${room.description}</p>
+                    <div class="room-features">
+                        ${room.features.map(feature => `<span class="feature-tag">${feature}</span>`).join('')}
+                    </div>
+                    <div class="room-status ${statusClass}">${statusText}</div>
+                    <button class="btn-select-room" ${room.status !== 'available' ? 'disabled' : ''}>
+                        ${room.status === 'available' ? 'Book Room' : 'Không khả dụng'}
+                    </button>
+                </div>
+            `;
+
+            // Add click handler for room selection
+            if (room.status === 'available') {
+                const selectBtn = card.querySelector('.btn-select-room');
+                selectBtn.addEventListener('click', function() {
+                    selectRoom(room);
+                });
+            }
+
+            return card;
+        }
+
+        // Select Room
+        function selectRoom(room) {
+            // Remove previous selection
+            document.querySelectorAll('.room-card').forEach(card => {
+                card.classList.remove('selected');
+                card.querySelector('.btn-select-room').textContent = 'Book Room';
+                card.querySelector('.btn-select-room').classList.remove('selected');
+            });
+
+            // Select current room
+            const roomCard = document.querySelector(`[data-room-id="${room.id}"]`);
+            roomCard.classList.add('selected');
+            roomCard.querySelector('.btn-select-room').textContent = 'Đã chọn';
+            roomCard.querySelector('.btn-select-room').classList.add('selected');
+
+            selectedRoom = room;
+            document.getElementById('confirm-room-btn').style.display = 'block';
+        }
+
+        // Confirm Room Selection
+        document.getElementById('confirm-room-btn').addEventListener('click', function() {
+            if (!selectedRoom) {
+                showAlert('Vui lòng chọn một phòng!', 'warning');
+                return;
+            }
+
+            orderData.selectedRoom = selectedRoom;
+            updateOrderSummary();
+            showStep(3);
+        });
+
+        // Load Food Menu
+        function loadFoodMenu() {
+            const foodItems = [
+                {
+                    id: 1,
+                    name: 'Phở Bò',
+                    price: 40000,
+                    description: 'Traditional beef noodle soup with delicious broth',
+                    image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjVGNUY1Ii8+CjxyZWN0IHg9IjUwIiB5PSI1MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiMwMDY2Q0MiLz4KPGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxNSIgZmlsbD0iI0ZGRiIvPgo8dGV4dCB4PSIxNTAiIHk9IjEwNSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjRkZGIj5QaOG7lSI8L3RleHQ+Cjwvc3ZnPg=='
+                },
+                {
+                    id: 2,
+                    name: 'Cơm Gà',
+                    price: 35000,
+                    description: 'Steamed chicken rice with fresh vegetables',
+                    image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjVGNUY1Ii8+CjxyZWN0IHg9IjUwIiB5PSI1MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiMwMDY2Q0MiLz4KPGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxNSIgZmlsbD0iI0ZGRiIvPgo8dGV4dCB4PSIxNTAiIHk9IjEwNSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjRkZGIj5Db21HPC90ZXh0Pgo8L3N2Zz4='
+                },
+                {
+                    id: 3,
+                    name: 'Bún Riêu',
+                    price: 45000,
+                    description: 'Crab noodle soup with fresh crab',
+                    image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjVGNUY1Ii8+CjxyZWN0IHg9IjUwIiB5PSI1MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiMwMDY2Q0MiLz4KPGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxNSIgZmlsbD0iI0ZGRiIvPgo8dGV4dCB4PSIxNTAiIHk9IjEwNSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjRkZGIj5CdW4gUmnhur91PC90ZXh0Pgo8L3N2Zz4='
+                },
+                {
+                    id: 4,
+                    name: 'Cà phê sữa đá',
+                    price: 25000,
+                    description: 'Vietnamese iced coffee with condensed milk',
+                    image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjVGNUY1Ii8+CjxyZWN0IHg9IjUwIiB5PSI1MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiMwMDY2Q0MiLz4KPGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxNSIgZmlsbD0iI0ZGRiIvPgo8dGV4dCB4PSIxNTAiIHk9IjEwNSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjRkZGIj5DYSBwaOG7jSI8L3RleHQ+Cjwvc3ZnPg=='
+                },
+                {
+                    id: 5,
+                    name: 'Trà đá',
+                    price: 15000,
+                    description: 'Fresh iced tea',
+                    image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjVGNUY1Ii8+CjxyZWN0IHg9IjUwIiB5PSI1MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiMwMDY2Q0MiLz4KPGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSIxNSIgZmlsbD0iI0ZGRiIvPgo8dGV4dCB4PSIxNTAiIHk9IjEwNSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjRkZGIj5UcsOgIGRjw6k8L3RleHQ+Cjwvc3ZnPg=='
+                }
+            ];
+
+            const container = document.getElementById('food-content');
+            container.innerHTML = `
+                <h3 class="mb-4">🍱 Menu</h3>
+                <div class="rooms-grid" id="food-menu-grid">
+                    <!-- Food items will be populated here -->
+                </div>
+                <div class="mt-4">
+                    <label class="form-label">Delivery Option:</label>
+                    <select id="delivery-option" class="form-control">
+                        <option value="pickup">Pickup</option>
+                        <option value="delivery">Room Delivery (+10000 VND)</option>
+                    </select>
+                </div>
+                <div class="mt-3">
+                    <h4>Total: <span id="food-total">0</span> VND</h4>
+                </div>
+                <div class="mt-3">
+                    <label class="form-label">Payment Method:</label>
+                    <select id="food-payment-method" class="form-control">
+                        <option value="online">Pay Online</option>
+                        <option value="onsite">Pay On Site</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary mt-3" id="place-food-order-btn">Place Order</button>
+            `;
+
+            const menuGrid = document.getElementById('food-menu-grid');
+            foodItems.forEach(item => {
+                const foodCard = createFoodCard(item);
+                menuGrid.appendChild(foodCard);
+            });
+
+            // Add event listeners
+            document.getElementById('delivery-option').addEventListener('change', updateFoodTotal);
+            document.getElementById('place-food-order-btn').addEventListener('click', placeFoodOrder);
+        }
+
+        // Create Food Card
+        function createFoodCard(item) {
+            const card = document.createElement('div');
+            card.className = 'room-card';
+            card.dataset.foodId = item.id;
+
+            card.innerHTML = `
+                <div class="room-image">
+                    <img src="${item.image}" alt="${item.name}" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="room-content">
+                    <h3 class="room-title">${item.name}</h3>
+                    <p class="room-description" style="color: #666; font-size: 0.9rem; margin-bottom: 1rem;">${item.description}</p>
+                    <div class="room-price">
+                        <div>
+                            <span class="price">${formatMoney(item.price)}</span>
+                            <span class="price-unit">/serving</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Quantity:</label>
+                        <input type="number" class="form-control food-quantity" min="0" max="10" value="0" data-price="${item.price}" data-name="${item.name}">
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Update Food Total
+        function updateFoodTotal() {
+            const foodCards = document.querySelectorAll('.room-card');
+            let totalItems = 0;
+            let totalPrice = 0;
+            const selectedItems = [];
+
+            foodCards.forEach(card => {
+                const quantityInput = card.querySelector('.food-quantity');
+                const quantity = parseInt(quantityInput.value) || 0;
+                if (quantity < 0 || quantity > 10) {
+                    quantityInput.value = Math.max(0, Math.min(10, quantity));
+                    return;
+                }
+                const price = parseFloat(quantityInput.dataset.price);
+                const name = quantityInput.dataset.name;
+
+                if (quantity > 0) {
+                    totalItems += quantity;
+                    totalPrice += quantity * price;
+                    selectedItems.push({ name, quantity, price: quantity * price });
+                }
+            });
+
+            const deliveryOption = document.getElementById('delivery-option').value;
+            const deliveryFee = deliveryOption === 'delivery' ? 10000 : 0;
+            const finalTotal = totalPrice + deliveryFee;
+
+            document.getElementById('food-total').textContent = formatMoney(finalTotal).replace('₫', '');
+
+            return { totalItems, totalPrice, deliveryFee, selectedItems, deliveryOption };
+        }
+
+        // Place Food Order
+        function placeFoodOrder() {
+            const foodData = updateFoodTotal();
+
+            if (foodData.totalItems === 0) {
+                showAlert('Please select at least one item!', 'warning');
+                return;
+            }
+
+            selectedService = {
+                type: 'food',
+                items: foodData.selectedItems,
+                totalPrice: foodData.totalPrice,
+                deliveryFee: foodData.deliveryFee,
+                deliveryOption: foodData.deliveryOption,
+                paymentMethod: document.getElementById('food-payment-method').value,
+                name: `Food Order (${foodData.totalItems} items)`
+            };
+
+            orderData.selectedService = selectedService;
+            orderData.serviceType = 'food';
+
+            // Show confirmation
+            showFoodConfirmation();
+        }
+
+        // Show Food Confirmation
+        function showFoodConfirmation() {
+            const container = document.getElementById('food-content');
+            container.innerHTML = `
+                <div class="booking-summary">
+                    <h4 class="mb-3">Order Summary</h4>
+                    <div class="summary-item">
+                        <span>Items:</span>
+                        <span>${selectedService.items.map(item => `${item.name} x${item.quantity}`).join(', ')}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Subtotal:</span>
+                        <span>${formatMoney(selectedService.totalPrice)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Delivery:</span>
+                        <span>${selectedService.deliveryOption === 'delivery' ? '+10000 VND' : 'Pickup'}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span><strong>Total:</strong></span>
+                        <span><strong>${formatMoney(selectedService.totalPrice + selectedService.deliveryFee)}</strong></span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Payment Method:</span>
+                        <span>${selectedService.paymentMethod === 'online' ? 'Pay Online' : 'Pay On Site'}</span>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    <button class="btn btn-secondary me-3" onclick="showFoodOrdering()">Back</button>
+                    <button class="btn btn-primary" onclick="confirmFoodOrder()">Confirm Order</button>
+                </div>
+            `;
+        }
+
+        // Confirm Food Order
+        function confirmFoodOrder() {
+            showAlert('Food order placed successfully! Order ID: FOOD' + Date.now(), 'success');
+            setTimeout(() => {
+                showLandingPage();
+            }, 3000);
+        }
+
+        // Load Laundry Form
+        function loadLaundryForm() {
+            const container = document.getElementById('laundry-content');
+            container.innerHTML = `
+                <h3 class="mb-4">👕 Laundry Service</h3>
+                <div class="booking-summary">
+                    <div class="form-group">
+                        <label class="form-label">Weight of clothes (kg):</label>
+                        <input type="number" id="laundry-weight" class="form-control" min="0.5" max="20" step="0.5" placeholder="Enter weight (kg)" title="Weight from 0.5 to 20kg">
+                    </div>
+                    <div class="mt-3">
+                        <p><strong>Price:</strong> 20000 VND/kg</p>
+                        <p><strong>Total:</strong> <span id="laundry-total">0</span> VND</p>
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">Pickup/Delivery Option:</label>
+                        <select id="laundry-delivery" class="form-control">
+                            <option value="self">Drop off at laundry</option>
+                            <option value="pickup">Room pickup (+15000 VND)</option>
+                        </select>
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">Payment Method:</label>
+                        <select id="laundry-payment-method" class="form-control">
+                            <option value="online">Pay Online</option>
+                            <option value="onsite">Pay On Site</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary mt-3" id="place-laundry-order-btn">Place Laundry Order</button>
+            `;
+
+            // Add event listeners
+            document.getElementById('laundry-weight').addEventListener('input', calculateLaundryTotal);
+            document.getElementById('laundry-delivery').addEventListener('change', calculateLaundryTotal);
+            document.getElementById('place-laundry-order-btn').addEventListener('click', placeLaundryOrder);
+        }
+
+        // Calculate Laundry Total
+        function calculateLaundryTotal() {
+            const weight = parseFloat(document.getElementById('laundry-weight').value) || 0;
+            const deliveryOption = document.getElementById('laundry-delivery').value;
+            const basePrice = 20000; // VND per kg
+            const deliveryFee = deliveryOption === 'pickup' ? 15000 : 0;
+            const total = (weight * basePrice) + deliveryFee;
+            document.getElementById('laundry-total').textContent = formatMoney(total).replace('₫', '');
+        }
+
+        // Place Laundry Order
+        function placeLaundryOrder() {
+            const weight = parseFloat(document.getElementById('laundry-weight').value);
+            if (!weight || weight < 0.5 || weight > 20) {
+                showAlert('Weight must be between 0.5 and 20kg!', 'warning');
+                document.getElementById('laundry-weight').focus();
+                return;
+            }
+
+            const deliveryOption = document.getElementById('laundry-delivery').value;
+            const totalPrice = parseFloat(document.getElementById('laundry-total').textContent.replace(/[^\d]/g, ''));
+            const paymentMethod = document.getElementById('laundry-payment-method').value;
+
+            selectedService = {
+                type: 'laundry',
+                weight: weight,
+                deliveryOption: deliveryOption,
+                price: totalPrice,
+                paymentMethod: paymentMethod,
+                name: `Laundry ${weight}kg`
+            };
+
+            orderData.selectedService = selectedService;
+            orderData.serviceType = 'laundry';
+
+            // Show confirmation
+            showLaundryConfirmation();
+        }
+
+        // Show Laundry Confirmation
+        function showLaundryConfirmation() {
+            const container = document.getElementById('laundry-content');
+            container.innerHTML = `
+                <div class="booking-summary">
+                    <h4 class="mb-3">Order Summary</h4>
+                    <div class="summary-item">
+                        <span>Service:</span>
+                        <span>Laundry Service</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Weight:</span>
+                        <span>${selectedService.weight}kg</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Base Price:</span>
+                        <span>${formatMoney(selectedService.weight * 20000)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Pickup Fee:</span>
+                        <span>${selectedService.deliveryOption === 'pickup' ? '+15000 VND' : 'Self drop-off'}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span><strong>Total:</strong></span>
+                        <span><strong>${formatMoney(selectedService.price)}</strong></span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Payment Method:</span>
+                        <span>${selectedService.paymentMethod === 'online' ? 'Pay Online' : 'Pay On Site'}</span>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    <button class="btn btn-secondary me-3" onclick="showLaundryService()">Back</button>
+                    <button class="btn btn-primary" onclick="confirmLaundryOrder()">Confirm Order</button>
+                </div>
+            `;
+        }
+
+        // Confirm Laundry Order
+        function confirmLaundryOrder() {
+            showAlert('Laundry order placed successfully! Order ID: LAUNDRY' + Date.now(), 'success');
+            setTimeout(() => {
+                showLandingPage();
+            }, 3000);
+        }
+
+
+        // Update Order Summary
+        function updateOrderSummary() {
+            if (selectedRoom) {
+                document.getElementById('confirm-title').textContent = 'Xác nhận đặt phòng';
+                document.getElementById('summary-title').textContent = 'Tóm tắt đặt phòng';
+
+                const nights = Math.ceil((new Date(orderData.checkoutDate) - new Date(orderData.checkinDate)) / (1000 * 60 * 60 * 24));
+
+                document.getElementById('summary-service').textContent = selectedRoom.name;
+                document.getElementById('summary-details').textContent = `${orderData.guests} người, ${nights} đêm`;
+                document.getElementById('summary-price').textContent = formatMoney(selectedRoom.price);
+                document.getElementById('summary-delivery').textContent = 'Tại chỗ';
+                document.getElementById('summary-total').textContent = formatMoney(selectedRoom.price * nights);
+            } else if (selectedService) {
+                document.getElementById('confirm-title').textContent = 'Xác nhận đặt hàng';
+                document.getElementById('summary-title').textContent = 'Tóm tắt đơn hàng';
+
+                document.getElementById('summary-service').textContent = selectedService.name;
+
+                if (selectedService.type === 'food') {
+                    document.getElementById('summary-details').textContent = selectedService.items.map(item => `${item.name} x${item.quantity}`).join(', ');
+                    document.getElementById('summary-price').textContent = formatMoney(selectedService.totalPrice + selectedService.deliveryFee);
+                    document.getElementById('summary-delivery').textContent = selectedService.deliveryOption === 'delivery' ? 'Giao tận phòng' : 'Nhận tại chỗ';
+                    document.getElementById('summary-total').textContent = formatMoney(selectedService.totalPrice + selectedService.deliveryFee);
+                } else if (selectedService.type === 'laundry') {
+                    document.getElementById('summary-details').textContent = `${selectedService.weight}kg`;
+                    document.getElementById('summary-price').textContent = formatMoney(selectedService.price);
+                    document.getElementById('summary-delivery').textContent = selectedService.deliveryOption === 'pickup' ? 'Nhận tại phòng' : 'Tự mang đến';
+                    document.getElementById('summary-total').textContent = formatMoney(selectedService.price);
+                }
+            }
+
+            // Removed personal info summary
+        }
+
+        // Confirm Order
+        document.getElementById('confirm-order-btn').addEventListener('click', function() {
+            if (!document.getElementById('terms-check').checked) {
+                showAlert('Vui lòng đồng ý với điều khoản và điều kiện!', 'warning');
+                return;
+            }
+
+            showLoading(true);
+
+            // Simulate order process
+            setTimeout(() => {
+                showLoading(false);
+                const orderId = selectedRoom ? 'ROOM' + Date.now() : (selectedService.type === 'food' ? 'FOOD' : 'LAUNDRY') + Date.now();
+                showAlert('Đặt hàng thành công! Mã đơn hàng: ' + orderId, 'success');
+
+                // Reset form
+                setTimeout(() => {
+                    resetApp();
+                }, 3000);
+            }, 2000);
+        });
+
+        // Back to Rooms
+        document.getElementById('back-to-info-btn').addEventListener('click', function() {
+            showStep(2);
+        });
+
+        // Utility Functions
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('vi-VN');
+        }
+
+        function showAlert(message, type = 'info') {
+            const alertContainer = document.getElementById('alert-container');
+            const alertId = 'alert-' + Date.now();
+
+            alertContainer.innerHTML = `
+                <div id="${alertId}" class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+
+            // Auto dismiss after 5 seconds
+            setTimeout(() => {
+                const alert = document.getElementById(alertId);
+                if (alert) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading-state').style.display = show ? 'block' : 'none';
+        }
+
+        function resetApp() {
+            currentView = 'landing';
+            currentStep = 1;
+            selectedRoom = null;
+            selectedService = null;
+            orderData = {};
+
+            // Reset forms
+            document.getElementById('search-form').reset();
+            document.getElementById('terms-check').checked = false;
+
+            // Reset UI
+            document.getElementById('confirm-room-btn').style.display = 'none';
+
+            showLandingPage();
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            showLandingPage();
+
+            // Add event listeners for food quantity inputs
+            document.addEventListener('input', function(e) {
+                if (e.target.classList.contains('food-quantity')) {
+                    updateFoodTotal();
+                }
+            });
+
+            // Add event listeners for delivery options
+            document.addEventListener('change', function(e) {
+                if (e.target.id === 'delivery-option') {
+                    updateFoodTotal();
+                }
+            });
+        });
+    }
+    </script>

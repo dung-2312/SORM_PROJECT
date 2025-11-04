@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán - FPT Residence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --fpt-primary: #0066CC;
+            --fpt-secondary: #00A651;
+            --fpt-accent: #FF6B35;
+            --fpt-dark: #1A1A1A;
+            --fpt-light: #F8F9FA;
+            --fpt-gray: #6C757D;
+            --fpt-success: #28A745;
+            --fpt-warning: #FFC107;
+            --fpt-danger: #DC3545;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--fpt-light);
+            color: var(--fpt-dark);
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--fpt-primary) 0%, var(--fpt-secondary) 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-section h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .logo-section .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Countdown Banner */
+        .countdown-banner {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            border-radius: 12px;
+        }
+
+        .countdown-timer {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        /* Payment Layout */
+        .payment-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        /* Payment Form */
+        .payment-form {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--fpt-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            color: var(--fpt-dark);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            border: 2px solid #E9ECEF;
+            border-radius: 12px;
+            padding: 0.875rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        .form-control:focus {
+            border-color: var(--fpt-primary);
+            box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.15);
+            outline: none;
+        }
+
+        .form-check {
+            margin-bottom: 1rem;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--fpt-primary);
+            border-color: var(--fpt-primary);
+        }
+
+        /* Payment Method Cards */
+        .payment-method-card {
+            border: 2px solid #E9ECEF;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .payment-method-card:hover {
+            border-color: var(--fpt-primary);
+        }
+
+        .payment-method-card.selected {
+            border-color: var(--fpt-primary);
+            background: rgba(0, 102, 204, 0.05);
+        }
+
+        .payment-method-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .payment-method-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .credit-card-icon {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+        }
+
+        .banking-icon {
+            background: linear-gradient(135deg, #00A651, #00C851);
+            color: white;
+        }
+
+        .cash-icon {
+            background: linear-gradient(135deg, #FF6B35, #F7931E);
+            color: white;
+        }
+
+        /* Credit Card Visual */
+        .credit-card-visual {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            border-radius: 12px;
+            padding: 1.5rem;
+            color: white;
+            margin: 1rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .credit-card-visual::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+
+        .card-number {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            letter-spacing: 2px;
+        }
+
+        .card-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-holder {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .card-expiry {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Price Summary */
+        .price-summary {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 2rem;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #E9ECEF;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--fpt-primary);
+        }
+
+        .discount-badge {
+            background: var(--fpt-success);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .price-match {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--fpt-success);
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border: 1px solid rgba(40, 167, 69, 0.2);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--fpt-primary) 0%, var(--fpt-secondary) 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 0.875rem 2rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 102, 204, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 2px solid var(--fpt-primary);
+            color: var(--fpt-primary);
+            border-radius: 12px;
+            padding: 0.875rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--fpt-primary);
+            color: white;
+        }
+
+        /* Security Info */
+        .security-info {
+            background: rgba(0, 102, 204, 0.05);
+            border: 1px solid rgba(0, 102, 204, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .security-info .icon {
+            color: var(--fpt-primary);
+            margin-right: 0.5rem;
+        }
+
+        /* Loading States */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--fpt-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Alerts */
+        .alert {
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--fpt-success);
+            border: 1px solid rgba(40, 167, 69, 0.2);
+        }
+
+        .alert-danger {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--fpt-danger);
+            border: 1px solid rgba(220, 53, 69, 0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .payment-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .price-summary {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <h1>FPT</h1>
+                    <div class="subtitle">Nhà công vụ - Thanh toán</div>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="user-avatar">U</div>
+                    <div>
+                        <div id="user-name">User</div>
+                        <div style="font-size: 0.8rem; opacity: 0.8;">Cư dân</div>
+                    </div>
+                    <button class="btn btn-outline-light btn-sm" id="logout-btn">
+                        <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Countdown Banner -->
+            <div class="countdown-banner">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>Chúng tôi đang giữ giá cho quý khách...</strong>
+                        <div class="countdown-timer" id="countdown-timer">15:00</div>
+                    </div>
+                    <div>
+                        <small>Bảo vệ Hủy bỏ vì Bất kỳ Lý do nào</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Layout -->
+            <div class="payment-layout">
+                <!-- Payment Form -->
+                <div class="payment-form">
+                    <!-- Secure Payment Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="bi bi-shield-lock"></i>
+                            Thanh toán an toàn
+                        </h3>
+                        <div class="security-info">
+                            <i class="bi bi-lock-fill icon"></i>
+                            Tất cả thông tin thẻ đều được mã hóa hoàn toàn, an toàn và được bảo vệ.
+                        </div>
+                    </div>
+
+                    <!-- Payment Method Selection -->
+                    <div class="form-section">
+                        <h4 class="section-title">Hình thức thanh toán *</h4>
+                        
+                        <!-- Credit Card Option -->
+                        <div class="payment-method-card selected" id="credit-card-option">
+                            <div class="payment-method-header">
+                                <div class="payment-method-icon credit-card-icon">
+                                    <i class="bi bi-credit-card"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0">THẺ TÍN DỤNG/GHI NỢ</h5>
+                                    <small class="text-muted">Visa / Mastercard / Amex / JCB</small>
+                                </div>
+                                <div class="ms-auto">
+                                    <input type="radio" name="payment-method" value="credit" checked>
+                                </div>
+                            </div>
+                            
+                            <!-- Credit Card Form -->
+                            <div id="credit-card-form">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">Tên trên thẻ *</label>
+                                            <input type="text" id="card-name" class="form-control" placeholder="Nhập tên trên thẻ" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">Số thẻ tín dụng/thẻ ghi nợ *</label>
+                                            <input type="text" id="card-number" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="form-label">Ngày hết hạn *</label>
+                                            <input type="text" id="card-expiry" class="form-control" placeholder="MM/YY" maxlength="5" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="form-label">Mã bảo mật CVC *</label>
+                                            <input type="text" id="card-cvc" class="form-control" placeholder="123" maxlength="4" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="form-label">Loại thẻ</label>
+                                            <select id="card-type" class="form-control">
+                                                <option value="visa">Visa</option>
+                                                <option value="mastercard">Mastercard</option>
+                                                <option value="amex">American Express</option>
+                                                <option value="jcb">JCB</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Credit Card Visual -->
+                                <div class="credit-card-visual">
+                                    <div class="card-number" id="visual-card-number">**** **** **** ****</div>
+                                    <div class="card-details">
+                                        <div class="card-holder" id="visual-card-holder">TÊN TRÊN THẺ</div>
+                                        <div class="card-expiry" id="visual-card-expiry">**/**</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Banking Transfer Option -->
+                        <div class="payment-method-card" id="banking-option">
+                            <div class="payment-method-header">
+                                <div class="payment-method-icon banking-icon">
+                                    <i class="bi bi-bank"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0">CHUYỂN KHOẢN NGÂN HÀNG</h5>
+                                    <small class="text-muted">Thanh toán qua ngân hàng</small>
+                                </div>
+                                <div class="ms-auto">
+                                    <input type="radio" name="payment-method" value="banking">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cash Payment Option -->
+                        <div class="payment-method-card" id="cash-option">
+                            <div class="payment-method-header">
+                                <div class="payment-method-icon cash-icon">
+                                    <i class="bi bi-cash"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0">THANH TOÁN TẠI CHỖ</h5>
+                                    <small class="text-muted">Thanh toán khi nhận phòng</small>
+                                </div>
+                                <div class="ms-auto">
+                                    <input type="radio" name="payment-method" value="cash">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Terms and Conditions -->
+                    <div class="form-section">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="terms-check" required>
+                            <label class="form-check-label" for="terms-check">
+                                Tôi đồng ý với các điều khoản và điều kiện thanh toán của FPT Residence
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Payment Button -->
+                    <div class="form-section">
+                        <button class="btn btn-primary" id="process-payment-btn">
+                            <i class="bi bi-credit-card me-2"></i>Thanh toán ngay
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Price Summary -->
+                <div class="price-summary">
+                    <h4 class="mb-3">Tóm tắt đặt phòng</h4>
+                    
+                    <!-- Discount Badge -->
+                    <div class="discount-badge mb-3">
+                        <i class="bi bi-gift me-1"></i>Giảm 10% cho đơn đầu tiên
+                    </div>
+
+                    <!-- Price Match -->
+                    <div class="price-match">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Chúng tôi khớp giá!</strong> Tìm được giá nào thấp hơn thì chúng tôi sẽ khớp giá đó!
+                    </div>
+
+                    <!-- Booking Details -->
+                    <div class="summary-item">
+                        <span>Phòng đã chọn:</span>
+                        <span id="summary-room">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Ngày nhận phòng:</span>
+                        <span id="summary-checkin">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Ngày trả phòng:</span>
+                        <span id="summary-checkout">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Số người:</span>
+                        <span id="summary-guests">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Giá gốc:</span>
+                        <span id="summary-original-price">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Giảm giá (10%):</span>
+                        <span class="text-success" id="summary-discount">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Thuế và phí:</span>
+                        <span id="summary-tax">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span><strong>Tổng cộng:</strong></span>
+                        <span id="summary-total"><strong>-</strong></span>
+                    </div>
+
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            Giá đã bao gồm: Phí dịch vụ 5%, Thuế 8%
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading" id="loading-state">
+                <div class="spinner"></div>
+                <p>Đang xử lý thanh toán...</p>
+            </div>
+
+            <!-- Alert Messages -->
+            <div id="alert-container"></div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/fpt-auth.js"></script>
+    <script src="js/config.js"></script>
+    <script>
+        // Check authentication
+        const authStatus = FPTAuth.checkAuth();
+        if (!authStatus.isAuthenticated) {
+            window.location.href = 'fpt-login.html';
+        }
+
+        // Get booking data from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const bookingData = JSON.parse(decodeURIComponent(urlParams.get('data') || '{}'));
+
+        // Initialize user info
+        const username = localStorage.getItem('username') || 'User';
+        document.getElementById('user-name').textContent = username;
+        document.getElementById('user-avatar').textContent = username.charAt(0).toUpperCase();
+
+        // Logout functionality
+        document.getElementById('logout-btn').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                FPTAuth.logout();
+                window.location.href = 'fpt-login.html';
+            }
+        });
+
+        // Countdown Timer
+        let countdownTime = 15 * 60; // 15 minutes in seconds
+        const countdownElement = document.getElementById('countdown-timer');
+        
+        function updateCountdown() {
+            const minutes = Math.floor(countdownTime / 60);
+            const seconds = countdownTime % 60;
+            countdownElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (countdownTime <= 0) {
+                showAlert('Thời gian giữ giá đã hết! Vui lòng đặt lại phòng.', 'danger');
+                setTimeout(() => {
+                    window.location.href = 'fpt-booking-app.html';
+                }, 3000);
+                return;
+            }
+            
+            countdownTime--;
+        }
+        
+        setInterval(updateCountdown, 1000);
+
+        // Update Price Summary
+        function updatePriceSummary() {
+            if (bookingData.selectedRoom && bookingData.checkinDate && bookingData.checkoutDate) {
+                const nights = Math.ceil((new Date(bookingData.checkoutDate) - new Date(bookingData.checkinDate)) / (1000 * 60 * 60 * 24));
+                const originalPrice = bookingData.selectedRoom.price * nights;
+                const discount = Math.round(originalPrice * 0.1); // 10% discount
+                const subtotal = originalPrice - discount;
+                const tax = Math.round(subtotal * 0.13); // 13% tax and service fee
+                const total = subtotal + tax;
+
+                document.getElementById('summary-room').textContent = bookingData.selectedRoom.name;
+                document.getElementById('summary-checkin').textContent = formatDate(bookingData.checkinDate);
+                document.getElementById('summary-checkout').textContent = formatDate(bookingData.checkoutDate);
+                document.getElementById('summary-guests').textContent = bookingData.guests + ' người';
+                document.getElementById('summary-original-price').textContent = formatMoney(originalPrice);
+                document.getElementById('summary-discount').textContent = '-' + formatMoney(discount);
+                document.getElementById('summary-tax').textContent = formatMoney(tax);
+                document.getElementById('summary-total').textContent = formatMoney(total);
+            }
+        }
+
+        // Payment Method Selection
+        document.querySelectorAll('.payment-method-card').forEach(card => {
+            card.addEventListener('click', function() {
+                // Remove selected class from all cards
+                document.querySelectorAll('.payment-method-card').forEach(c => c.classList.remove('selected'));
+                
+                // Add selected class to clicked card
+                this.classList.add('selected');
+                
+                // Update radio button
+                const radio = this.querySelector('input[type="radio"]');
+                radio.checked = true;
+            });
+        });
+
+        // Credit Card Form Updates
+        document.getElementById('card-name').addEventListener('input', function() {
+            document.getElementById('visual-card-holder').textContent = this.value.toUpperCase() || 'TÊN TRÊN THẺ';
+        });
+
+        document.getElementById('card-number').addEventListener('input', function() {
+            let value = this.value.replace(/\s/g, '').replace(/[^0-9]/gi, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            this.value = formattedValue;
+            document.getElementById('visual-card-number').textContent = formattedValue || '**** **** **** ****';
+        });
+
+        document.getElementById('card-expiry').addEventListener('input', function() {
+            let value = this.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            this.value = value;
+            document.getElementById('visual-card-expiry').textContent = value || '**/**';
+        });
+
+        // Process Payment
+        document.getElementById('process-payment-btn').addEventListener('click', async function() {
+            if (!document.getElementById('terms-check').checked) {
+                showAlert('Vui lòng đồng ý với điều khoản và điều kiện!', 'warning');
+                return;
+            }
+
+            const paymentMethod = document.querySelector('input[name="payment-method"]:checked').value;
+            
+            if (paymentMethod === 'credit') {
+                // Validate credit card form
+                const cardName = document.getElementById('card-name').value;
+                const cardNumber = document.getElementById('card-number').value;
+                const cardExpiry = document.getElementById('card-expiry').value;
+                const cardCvc = document.getElementById('card-cvc').value;
+
+                if (!cardName || !cardNumber || !cardExpiry || !cardCvc) {
+                    showAlert('Vui lòng điền đầy đủ thông tin thẻ!', 'warning');
+                    return;
+                }
+            }
+
+            showLoading(true);
+            
+            try {
+                // Create payment in database
+                const paymentResponse = await createPayment(bookingData, paymentMethod);
+                
+                if (paymentResponse.success) {
+                    // Process payment success
+                    await processPaymentSuccess(paymentResponse.paymentId);
+                    
+                    showAlert('Thanh toán thành công! Mã đặt phòng: ' + bookingData.bookingCode, 'success');
+                    
+                    // Redirect to success page
+                    setTimeout(() => {
+                        window.location.href = 'booking-success.html?booking=' + encodeURIComponent(JSON.stringify({
+                            ...bookingData,
+                            paymentMethod: paymentMethod,
+                            paymentId: paymentResponse.paymentId,
+                            paymentDate: new Date().toISOString()
+                        }));
+                    }, 2000);
+                } else {
+                    showAlert('Thanh toán thất bại: ' + paymentResponse.error, 'danger');
+                }
+            } catch (error) {
+                console.error('Payment error:', error);
+                showAlert('Có lỗi xảy ra khi xử lý thanh toán. Vui lòng thử lại!', 'danger');
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        // API Functions
+        async function createPayment(bookingData, paymentMethod) {
+            try {
+                const paymentRequest = {
+                    bookingId: bookingData.bookingId,
+                    amount: bookingData.totalAmount.toString(),
+                    paymentMethod: paymentMethod
+                };
+
+                const response = await fetch(`${API_BASE_URL}/payments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('jwt_token')}`
+                    },
+                    body: JSON.stringify(paymentRequest)
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to create payment');
+                }
+
+                const payment = await response.json();
+                return {
+                    success: true,
+                    paymentId: payment.id
+                };
+            } catch (error) {
+                console.error('Error creating payment:', error);
+                return {
+                    success: false,
+                    error: error.message
+                };
+            }
+        }
+
+        async function processPaymentSuccess(paymentId) {
+            try {
+                const transactionId = 'TXN' + Date.now();
+                
+                const response = await fetch(`${API_BASE_URL}/payments/${paymentId}/success`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('jwt_token')}`
+                    },
+                    body: JSON.stringify({
+                        transactionId: transactionId
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to process payment success');
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('Error processing payment success:', error);
+                throw error;
+            }
+        }
+
+        // Utility Functions
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('vi-VN');
+        }
+
+        function showAlert(message, type = 'info') {
+            const alertContainer = document.getElementById('alert-container');
+            const alertId = 'alert-' + Date.now();
+            
+            alertContainer.innerHTML = `
+                <div id="${alertId}" class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+
+            // Auto dismiss after 5 seconds
+            setTimeout(() => {
+                const alert = document.getElementById(alertId);
+                if (alert) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading-state').style.display = show ? 'block' : 'none';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePriceSummary();
+        });
+    </script>
+</body>
+</html>

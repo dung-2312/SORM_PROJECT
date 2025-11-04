@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard - Tổng quan</title>
+
+  <!-- Bootstrap + Icons + Chart.js -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root{
+      --primary:#0d6efd;
+      --bg:#f5f7fb;
+      --card-radius:12px;
+    }
+    body{
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: var(--bg);
+      margin:0;
+      padding:0;
+    }
+
+    /* Topbar */
+    .topbar{
+      background: var(--primary);
+      color:#fff;
+      padding:12px 20px;
+      display:flex;
+      align-items:center;
+      gap:16px;
+    }
+    .topbar .brand { font-weight:700; font-size:1.05rem; }
+    .topbar .ms-auto { margin-left:auto; }
+
+    /* Layout */
+    .container-main{
+      max-width:1200px;
+      margin:20px auto;
+      padding:0 16px 60px;
+    }
+
+    /* Card */
+    .card {
+      border:0;
+      border-radius: var(--card-radius);
+      box-shadow: 0 6px 18px rgba(33,37,41,0.06);
+      background:#fff;
+    }
+
+    /* Form section */
+    .form-section { padding:18px; margin-bottom:18px; }
+
+    /* Small helpers */
+    .muted { color:#6c757d; font-size:0.9rem; }
+    .stat-value { font-size:1.4rem; font-weight:700; color:var(--primary); }
+
+    /* Room list table inside form */
+    .rooms-table input { width:100%; border:1px solid #e9ecef; padding:6px 8px; border-radius:6px; }
+
+    /* Activities table */
+    .activity-table td, .activity-table th { vertical-align: middle; }
+
+    /* Responsive canvas */
+    .chart-wrap { padding:18px; }
+
+    /* Buttons */
+    .btn-sm-round { padding:6px 8px; border-radius:8px; }
+
+    /* Footer note */
+    .small-muted { color:#8891a6; font-size:0.85rem; }
+
+    @media (max-width: 768px){
+      .chart-grid { display:block; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="brand"> Nhà Công Vụ - Dashboard</div>
+
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <button class="btn btn-outline-light btn-sm" id="btnSaveLocal"><i class="bi bi-save"></i> Lưu</button>
+      <button class="btn btn-light btn-sm text-primary" id="btnReset"><i class="bi bi-trash"></i> Xoá dữ liệu</button>
+
+      <div class="dropdown">
+        <a href="#" class="text-white text-decoration-none d-flex align-items-center" data-bs-toggle="dropdown">
+          <i class="bi bi-bell me-2"></i>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li class="dropdown-item">Không có thông báo mới</li>
+        </ul>
+      </div>
+
+      <div class="dropdown">
+        <a href="#" class="text-white text-decoration-none d-flex align-items-center" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle me-2"></i> <span id="topbar-username">Admin</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="#">Thông tin cá nhân</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="#" id="btnLogout">Đăng xuất</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main container -->
+  <div class="container-main">
+
+    <!-- FORM nhập dữ liệu -->
+    <div class="card form-section">
+      <form id="dashboardForm">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label">Doanh thu hôm nay (VNĐ)</label>
+            <input type="number" id="inputRevenue" class="form-control" placeholder="Ví dụ: 15000000" required>
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">Số hóa đơn</label>
+            <input type="number" id="inputInvoices" class="form-control" placeholder="Số hóa đơn" required>
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">Tổng thu (VNĐ)</label>
+            <input type="number" id="inputIncome" class="form-control" placeholder="Thu" required>
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">Tổng chi (VNĐ)</label>
+            <input type="number" id="inputExpense" class="form-control" placeholder="Chi" required>
+          </div>
+
+          <div class="col-md-3 text-end">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-cloud-arrow-up me-1"></i> Cập nhật dữ liệu</button>
+            <button type="button" id="btnPopulateDemo" class="btn btn-outline-secondary btn-sm ms-2"><i class="bi bi-lightning-charge"></i> Demo</button>
+          </div>
+        </div>
+
+        <!-- Rooms list (dynamic) -->
+        <hr class="my-3" />
+        <div class="mb-2 d-flex justify-content-between align-items-center">
+          <h6 class="mb-0">Danh sách phòng & doanh thu (dòng mới = 1 phòng)</h6>
+          <div>
+            <button type="button" id="btnAddRoomRow" class="btn btn-sm btn-success btn-sm-round"><i class="bi bi-plus-lg"></i> Thêm phòng</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-borderless rooms-table" id="roomsTable">
+            <thead>
+              <tr>
+                <th style="width:60%">Tên phòng</th>
+                <th style="width:30%">Doanh thu (VNĐ)</th>
+                <th style="width:10%"></th>
+              </tr>
+            </thead>
+            <tbody id="roomsTbody">
+              <!-- rows inserted dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </form>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-3">
+      <div class="col-md-3">
+        <div class="card p-3">
+          <div class="muted">Doanh thu hôm nay</div>
+          <div class="stat-value" id="statRevenue">0 ₫</div>
+          <div class="small-muted" id="statInvoices">0 hóa đơn</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-3">
+          <div class="muted">Tổng thu</div>
+          <div class="stat-value text-success" id="statIncome">0 ₫</div>
+          <div class="small-muted">So với chi phí</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-3">
+          <div class="muted">Tổng chi</div>
+          <div class="stat-value text-danger" id="statExpense">0 ₫</div>
+          <div class="small-muted">Hôm nay</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-3">
+          <div class="muted">Công suất trung bình</div>
+          <div class="stat-value text-info" id="statUsage">0 %</div>
+          <div class="small-muted">Trong tuần</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts + Activity + Top rooms -->
+    <div class="row g-3 chart-grid">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-body chart-wrap">
+            <h6 class="fw-bold mb-3">Doanh thu theo ngày (tháng hiện tại)</h6>
+            <canvas id="revenueByDayChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-body chart-wrap">
+            <h6 class="fw-bold mb-3">Công suất sử dụng phòng (tuần)</h6>
+            <canvas id="usageChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-body">
+            <h6 class="fw-bold mb-3">Hoạt động lễ tân hôm nay</h6>
+            <div class="table-responsive" style="max-height:260px; overflow:auto;">
+              <table class="table table-hover activity-table">
+                <thead><tr><th>Thời gian</th><th>Nội dung</th><th></th></tr></thead>
+                <tbody id="activityTbody"></tbody>
+              </table>
+            </div>
+
+            <div class="mt-2">
+              <div class="input-group mb-2">
+                <input id="activityInput" class="form-control" placeholder="Thêm hoạt động (ví dụ: Nguyễn A check-in)">
+                <button id="btnAddActivity" class="btn btn-primary">Thêm</button>
+              </div>
+              <div class="small-muted">Những hoạt động này sẽ lưu vào localStorage.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-body">
+            <h6 class="fw-bold mb-3">Top phòng theo doanh thu</h6>
+            <canvas id="topRoomsChart" height="220"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bootstrap JS (dropdowns) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // ---------- DATA MODEL in localStorage ----------
+    const STORAGE_KEY = "dashboardData_v1";
+
+    const defaultData = {
+      revenue: 0,
+      invoices: 0,
+      income: 0,
+      expense: 0,
+      // revenueByDay: array 1..30 of numbers (simulate current month days)
+      revenueByDay: Array.from({length: 30}, (_,i)=> Math.round(Math.random()*10000000)),
+      // usageWeek: 7-day usage %
+      usageWeek: [45,55,60,52,70,75,68],
+      // rooms: list of {name, revenue}
+      rooms: [
+        {name:"P101", revenue:15000000},
+        {name:"P202", revenue:9000000},
+        {name:"P303", revenue:7000000}
+      ],
+      // activities: [{time, text}]
+      activities: [
+        {time: nowStr( -60 ), text:"Nguyễn Văn A check-in P101"},
+        {time: nowStr( -30 ), text:"Thanh toán HĐ #123 - 2.500.000đ"}
+      ]
+    };
+
+    // Helper: formatted now +/- seconds
+    function nowStr(offsetSec=0){
+      const d = new Date(Date.now()+offsetSec*1000);
+      return d.toLocaleString();
+    }
+
+    // Load data from localStorage or default
+    let data = loadData();
+
+    function loadData(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return {...defaultData};
+        const parsed = JSON.parse(raw);
+        // ensure required arrays exist
+        parsed.revenueByDay = parsed.revenueByDay || defaultData.revenueByDay;
+        parsed.usageWeek = parsed.usageWeek || defaultData.usageWeek;
+        parsed.rooms = parsed.rooms || defaultData.rooms;
+        parsed.activities = parsed.activities || defaultData.activities;
+        parsed.invoices = parsed.invoices ?? 0;
+        parsed.revenue = parsed.revenue ?? 0;
+        parsed.income = parsed.income ?? 0;
+        parsed.expense = parsed.expense ?? 0;
+        return parsed;
+      }catch(e){
+        console.error("Parse error, reset data", e);
+        return {...defaultData};
+      }
+    }
+
+    function saveData(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    // ---------- UI elements ----------
+    const form = document.getElementById("dashboardForm");
+    const inputRevenue = document.getElementById("inputRevenue");
+    const inputInvoices = document.getElementById("inputInvoices");
+    const inputIncome = document.getElementById("inputIncome");
+    const inputExpense = document.getElementById("inputExpense");
+
+    const statRevenue = document.getElementById("statRevenue");
+    const statInvoices = document.getElementById("statInvoices");
+    const statIncome = document.getElementById("statIncome");
+    const statExpense = document.getElementById("statExpense");
+    const statUsage = document.getElementById("statUsage");
+
+    const roomsTbody = document.getElementById("roomsTbody");
+    const btnAddRoomRow = document.getElementById("btnAddRoomRow");
+    const btnPopulateDemo = document.getElementById("btnPopulateDemo");
+
+    const activityTbody = document.getElementById("activityTbody");
+    const activityInput = document.getElementById("activityInput");
+    const btnAddActivity = document.getElementById("btnAddActivity");
+
+    const btnSaveLocal = document.getElementById("btnSaveLocal");
+    const btnReset = document.getElementById("btnReset");
+    const btnLogout = document.getElementById("btnLogout");
+
+    // ---------- Charts ----------
+    const revenueByDayCtx = document.getElementById("revenueByDayChart").getContext("2d");
+    const usageCtx = document.getElementById("usageChart").getContext("2d");
+    const topRoomsCtx = document.getElementById("topRoomsChart").getContext("2d");
+
+    let revenueByDayChart, usageChart, topRoomsChart;
+
+    function initCharts(){
+      // revenue by day (line)
+      revenueByDayChart = new Chart(revenueByDayCtx, {
+        type: "line",
+        data: {
+          labels: data.revenueByDay.map((_,i)=> i+1),
+          datasets:[{
+            label:"Doanh thu (VNĐ)",
+            data: data.revenueByDay,
+            borderColor: "rgba(13,110,253,0.95)",
+            backgroundColor: "rgba(13,110,253,0.12)",
+            fill:true,
+            tension:0.25,
+            pointRadius:2
+          }]
+        },
+        options:{
+          responsive:true,
+          plugins:{legend:{display:false}},
+          scales:{ y:{ beginAtZero:true } }
+        }
+      });
+
+      // usage (line)
+      usageChart = new Chart(usageCtx, {
+        type: "bar",
+        data:{
+          labels:["T2","T3","T4","T5","T6","T7","CN"],
+          datasets:[{
+            label:"Công suất (%)",
+            data:data.usageWeek,
+            backgroundColor:"rgba(13,110,253,0.8)",
+            borderRadius:6
+          }]
+        },
+        options:{
+          responsive:true,
+          plugins:{legend:{display:false}},
+          scales:{ y:{ beginAtZero:true, max:100 } }
+        }
+      });
+
+      // top rooms (bar) - derived from data.rooms
+      renderTopRoomsChart();
+    }
+
+    function renderTopRoomsChart(){
+      const sorted = [...data.rooms].sort((a,b)=> b.revenue - a.revenue);
+      const topN = sorted.slice(0,6);
+      const labels = topN.map(r=>r.name);
+      const values = topN.map(r=>r.revenue);
+
+      if(topRoomsChart){
+        topRoomsChart.data.labels = labels;
+        topRoomsChart.data.datasets[0].data = values;
+        topRoomsChart.update();
+        return;
+      }
+
+      topRoomsChart = new Chart(topRoomsCtx, {
+        type:"bar",
+        data:{ labels, datasets:[{ label:"Doanh thu (VNĐ)", data:values, backgroundColor:"rgba(13,110,253,0.9)" }] },
+        options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true } } }
+      });
+    }
+
+    // ---------- Render UI from data ----------
+    function renderAll(){
+      // stats
+      statRevenue.textContent = formatMoney(data.revenue);
+      statInvoices.textContent = (data.invoices||0) + " hóa đơn";
+      statIncome.textContent = formatMoney(data.income);
+      statExpense.textContent = formatMoney(data.expense);
+
+      // compute average usage
+      const avgUsage = Math.round((data.usageWeek.reduce((a,b)=>a+b,0) / data.usageWeek.length) || 0);
+      statUsage.textContent = avgUsage + " %";
+
+      // populate inputs
+      inputRevenue.value = data.revenue || 0;
+      inputInvoices.value = data.invoices || 0;
+      inputIncome.value = data.income || 0;
+      inputExpense.value = data.expense || 0;
+
+      // rooms table
+      roomsTbody.innerHTML = "";
+      data.rooms.forEach((r, idx)=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input data-idx="${idx}" class="form-control form-control-sm room-name" value="${escapeHtml(r.name)}"></td>
+          <td><input data-idx="${idx}" type="number" class="form-control form-control-sm room-rev" value="${r.revenue}"></td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-danger btn-remove-room" data-idx="${idx}" title="Xóa"><i class="bi bi-trash"></i></button>
+          </td>
+        `;
+        roomsTbody.appendChild(tr);
+      });
+
+      // activities
+      activityTbody.innerHTML = "";
+      data.activities.slice().reverse().forEach((act, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="white-space:nowrap; width:130px;">${escapeHtml(act.time)}</td>
+          <td>${escapeHtml(act.text)}</td>
+          <td class="text-end"><button class="btn btn-sm btn-outline-danger btn-del-act" data-i="${data.activities.length-1-idx}"><i class="bi bi-x"></i></button></td>
+        `;
+        activityTbody.appendChild(tr);
+      });
+
+      // update charts
+      revenueByDayChart.data.labels = data.revenueByDay.map((_,i)=> i+1);
+      revenueByDayChart.data.datasets[0].data = data.revenueByDay;
+      revenueByDayChart.update();
+
+      usageChart.data.datasets[0].data = data.usageWeek;
+      usageChart.update();
+
+      renderTopRoomsChart();
+    }
+
+    // ---------- Utilities ----------
+    function formatMoney(v){
+      if(!v) return "0 ₫";
+      return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " ₫";
+    }
+    function escapeHtml(s){ return String(s||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
+
+    // ---------- Events ----------
+
+    // submit form: update main metrics and optionally push revenueByDay today's index (simple)
+    form.addEventListener("submit", (e)=>{
+      e.preventDefault();
+      data.revenue = Number(inputRevenue.value)||0;
+      data.invoices = Number(inputInvoices.value)||0;
+      data.income = Number(inputIncome.value)||0;
+      data.expense = Number(inputExpense.value)||0;
+
+      // Quick behavior: push today's revenue to the last day in revenueByDay for demo
+      const lastIdx = data.revenueByDay.length - 1;
+      data.revenueByDay[lastIdx] = data.revenue;
+
+      saveData();
+      renderAll();
+    });
+
+    // Add room row
+    btnAddRoomRow.addEventListener("click", ()=>{
+      data.rooms.push({name:"Phòng mới", revenue:0});
+      saveData();
+      renderAll();
+    });
+
+    // Delegate rooms table edits and delete
+    roomsTbody.addEventListener("input", (e)=>{
+      const target = e.target;
+      const idx = Number(target.dataset.idx);
+      if(target.classList.contains("room-name")){
+        data.rooms[idx].name = target.value;
+      } else if(target.classList.contains("room-rev")){
+        data.rooms[idx].revenue = Number(target.value)||0;
+      }
+      saveData();
+      renderAllDebounced();
+    });
+
+    roomsTbody.addEventListener("click", (e)=>{
+      if(e.target.closest(".btn-remove-room")){
+        const idx = Number(e.target.closest(".btn-remove-room").dataset.idx);
+        data.rooms.splice(idx,1);
+        saveData();
+        renderAll();
+      }
+    });
+
+    // Activities
+    btnAddActivity.addEventListener("click", ()=>{
+      const txt = activityInput.value.trim();
+      if(!txt) return;
+      data.activities.push({time: nowStr(0), text: txt});
+      activityInput.value = "";
+      saveData();
+      renderAll();
+    });
+
+    activityTbody.addEventListener("click", (e)=>{
+      if(e.target.closest(".btn-del-act")){
+        const i = Number(e.target.closest(".btn-del-act").dataset.i);
+        data.activities.splice(i,1);
+        saveData();
+        renderAll();
+      }
+    });
+
+    // Save button
+    btnSaveLocal.addEventListener("click", ()=>{
+      saveData();
+      alert("Dữ liệu đã được lưu vào trình duyệt (localStorage).");
+    });
+
+    // Reset / clear
+    btnReset.addEventListener("click", ()=>{
+      if(!confirm("Xoá toàn bộ dữ liệu dashboard đã lưu?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      data = loadData();
+      saveData();
+      renderAll();
+    });
+
+    // Demo populate random values (quick)
+    btnPopulateDemo.addEventListener("click", ()=>{
+      data.revenue = Math.floor(Math.random()*20000000)+2000000;
+      data.invoices = Math.floor(Math.random()*30)+1;
+      data.income = Math.floor(Math.random()*18000000);
+      data.expense = Math.floor(Math.random()*12000000);
+      data.revenueByDay = Array.from({length:30}, ()=> Math.floor(Math.random()*15000000));
+      data.usageWeek = Array.from({length:7}, ()=> Math.floor(Math.random()*100));
+      // random rooms
+      data.rooms = [
+        {name:"P101", revenue: Math.floor(Math.random()*15000000)},
+        {name:"P102", revenue: Math.floor(Math.random()*12000000)},
+        {name:"P201", revenue: Math.floor(Math.random()*9000000)},
+        {name:"P301", revenue: Math.floor(Math.random()*7000000)},
+        {name:"P302", revenue: Math.floor(Math.random()*5000000)}
+      ];
+      saveData();
+      renderAll();
+    });
+
+    // Logout
+    document.getElementById("btnLogout").addEventListener("click", (e)=>{
+      e.preventDefault();
+      // prefer using existing logout() from your auth.js if present
+      if(typeof logout === "function"){
+        logout();
+      } else {
+        // fallback: go back to index page
+        window.location.href = "index.html";
+      }
+    });
+
+    // Debounce for renderAll to avoid too many chart updates
+    let renderTimer = null;
+    function renderAllDebounced(){
+      if(renderTimer) clearTimeout(renderTimer);
+      renderTimer = setTimeout(()=>{ renderAll(); renderTimer=null; }, 250);
+    }
+
+    // ---------- Init ----------
+    initCharts();
+    renderAll();
+
+    // Expose saveData for external use (optional)
+    window.saveDashboardData = saveData;
+  </script>
+</body>
+</html>
